@@ -46,5 +46,5 @@ Linux Kernel `kselftest` (`devices/probe`) — Raspberry Pi CM4 Support &amp; PC
 ```
 
 ### )
-* ![PCIE_stress_test](./docs/PCIE_stress.png)
+* ![PCIE_stress_test](./doc/PCIE_stress.png)
 
