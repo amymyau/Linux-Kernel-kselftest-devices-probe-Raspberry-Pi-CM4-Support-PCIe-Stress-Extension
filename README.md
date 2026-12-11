@@ -11,6 +11,16 @@ This repository documents two standalone improvements developed and validated on
 2. **PCIe Link Retention & Sysfs Reset Recovery Stress Test (`--stress-pci`)**
    - Extended `test_discoverable_devices.py` with an optional `--stress-pci` mode to exercise PCIe endpoints beyond static presence checks.
 
+## Design Rationale
+
+### Why `--stress-pci` Is Opt-In
+
+* **Safe Default CI Runs (Cold Boot):** Default `make kselftest` and `test_discoverable_devices.py` runs verify static device enumeration and driver binding after a cold boot. Keeping reset behavior opt-in avoids disrupting automated CI boards that rely on non-destructive boot checks.
+* **Targeted Warm-Reset Validation:** Passing `--stress-pci` lets hardware validation engineers trigger an in-band sysfs endpoint reset without a full board power cycle, catching issues that cold boot alone can mask:
+  * **Link Width/Speed Downgrades:** Verifies that link speed and width remain unchanged after link retraining rather than silently degrading.
+  * **Reset & Rebind Integrity:** Confirms configuration space IDs stay valid (non-`0xFFFF`) and the kernel driver rebinds cleanly.
+  * **AER Error Deltas:** Checks `aer_dev_correctable`, `aer_dev_nonfatal`, and `aer_dev_fatal` counters so subtle signal-integrity or retraining glitches are flagged immediately for validation engineers to inspect.   
+
 ## Technical Details (`--stress-pci`)
 
 When `--stress-pci` is passed, each `pci-device` node defined in the active board YAML executes two additional subtests:
